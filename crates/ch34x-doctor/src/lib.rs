@@ -1,8 +1,11 @@
 use ch34x_core::{InstallStatus, support_targets};
 use serde::Serialize;
 
+pub const DOCTOR_SCHEMA_VERSION: &str = "ch34x-doctor/v1";
+
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct DoctorReport {
+    pub schema_version: String,
     pub os: String,
     pub rust_target: String,
     pub install_status: InstallStatus,
@@ -22,6 +25,7 @@ pub fn generate_report(status: InstallStatus) -> DoctorReport {
         .collect();
 
     DoctorReport {
+        schema_version: DOCTOR_SCHEMA_VERSION.to_string(),
         os: std::env::consts::OS.to_string(),
         rust_target: std::env::consts::ARCH.to_string(),
         install_status: status,
@@ -37,7 +41,7 @@ pub fn generate_report(status: InstallStatus) -> DoctorReport {
 mod tests {
     use ch34x_core::{DriverState, InstallStatus};
 
-    use super::generate_report;
+    use super::{DOCTOR_SCHEMA_VERSION, generate_report};
 
     #[test]
     fn report_includes_recommendations() {
@@ -48,6 +52,7 @@ mod tests {
             notes: vec!["ok".to_string()],
         };
         let report = generate_report(status);
+        assert_eq!(report.schema_version, DOCTOR_SCHEMA_VERSION);
         assert!(!report.recommendations.is_empty());
         assert!(!report.support_summary.is_empty());
     }
