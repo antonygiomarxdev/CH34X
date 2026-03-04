@@ -25,6 +25,20 @@ This repository focuses on a clean, testable architecture for installation workf
 
 See `docs/SUPPORT_MATRIX.md` for compatibility levels and scope.
 
+## Current Status (March 2026)
+
+This repository is at a strong MVP stage and suitable for active development and internal validation.
+
+- `Done`: multi-OS CLI flows (`detect`, `bootstrap`, `fix`, `install`, `validate`), schema-versioned JSON reports, health scoring, Linux sysfs detection, and automated tests.
+- `In progress`: deeper platform-native installation automation and richer OS-specific integration checks.
+- `Pending for production-grade distribution`: signed packaging and release pipelines for Windows/macOS/Linux.
+
+### Delivery Readiness Snapshot
+
+- Developer readiness: `Ready`
+- Linux validation readiness: `Ready`
+- End-user zero-friction installer readiness: `Not yet`
+
 ## Quick Start
 
 ```bash
@@ -79,6 +93,24 @@ Run all tests:
 ```bash
 cargo test --workspace
 ```
+
+## Linux Verification Checklist
+
+Use this checklist to verify Linux behavior end-to-end:
+
+```bash
+source "$HOME/.cargo/env"
+cargo run -p ch34x-installer -- --json bootstrap
+cargo run -p ch34x-installer -- --json detect
+cargo run -p ch34x-installer -- --json fix
+cargo run -p ch34x-doctor -- --json
+cargo test --workspace
+```
+
+Recommended when hardware is connected:
+
+- Confirm `driver_state` and `available_ports` in installer JSON output.
+- Validate one real port path using `validate --port /dev/ttyUSB0` (or your detected port).
 
 ## DX-Friendly Bootstrap
 

@@ -29,6 +29,23 @@ ls -l /dev/ttyUSB*
 2. Re-login after group updates.
 3. Confirm udev rule is applied.
 
+### Linux Diagnostic Runbook (copy-paste)
+
+Run this sequence and keep outputs when reporting issues:
+
+```bash
+source "$HOME/.cargo/env"
+cargo run -p ch34x-installer -- --json bootstrap
+cargo run -p ch34x-installer -- --json detect
+cargo run -p ch34x-installer -- --json fix
+cargo run -p ch34x-doctor -- --json
+dmesg | tail -n 80
+lsmod | grep ch341
+ls -l /dev/ttyUSB* /dev/ttyACM* 2>/dev/null
+```
+
+Attach the JSON outputs and command results to make triage faster.
+
 ## Windows
 
 ### Symptom: Device detected but no COM port
