@@ -40,6 +40,8 @@ Installer:
 ```bash
 cargo run -p ch34x-installer -- detect
 cargo run -p ch34x-installer -- --json detect
+cargo run -p ch34x-installer -- fix
+cargo run -p ch34x-installer -- --json fix
 cargo run -p ch34x-installer -- bootstrap
 cargo run -p ch34x-installer -- bootstrap --apply
 cargo run -p ch34x-installer -- install
@@ -92,6 +94,8 @@ Use JSON mode for automation:
 cargo run -p ch34x-installer -- --json bootstrap
 cargo run -p ch34x-installer -- --json bootstrap --apply
 ```
+
+`bootstrap` and `fix` JSON payloads include a `schema_version` field for machine consumers.
 
 ## Quality Gates
 

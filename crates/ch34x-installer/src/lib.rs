@@ -4,6 +4,8 @@ use serde::Serialize;
 
 pub mod os;
 
+pub const INSTALLER_SCHEMA_VERSION: &str = "ch34x-installer/v1";
+
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct DetectResponse {
     pub devices: Vec<DeviceInfo>,
@@ -33,6 +35,7 @@ pub enum BootstrapHealth {
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct BootstrapReport {
+    pub schema_version: String,
     pub os: String,
     pub apply_mode: bool,
     pub is_elevated: bool,
@@ -41,6 +44,16 @@ pub struct BootstrapReport {
     pub actions_run: Vec<String>,
     pub warnings: Vec<String>,
     pub next_steps: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct FixReport {
+    pub schema_version: String,
+    pub os: String,
+    pub bootstrap: BootstrapReport,
+    pub detect: DetectResponse,
+    pub install_status: InstallStatus,
+    pub doctor_recommendations: Vec<String>,
 }
 
 pub fn derive_bootstrap_health(
@@ -111,6 +124,25 @@ pub fn bootstrap(platform: &dyn InstallerPlatform, apply: bool) -> Result<Bootst
     platform.bootstrap(apply).map_err(Into::into)
 }
 
+pub fn fix(platform: &dyn InstallerPlatform) -> Result<FixReport> {
+    let bootstrap_report = platform.bootstrap(true)?;
+    let detect_response = detect(platform)?;
+    let install_status = platform.install_driver()?;
+
+    Ok(FixReport {
+        schema_version: INSTALLER_SCHEMA_VERSION.to_string(),
+        os: std::env::consts::OS.to_string(),
+        bootstrap: bootstrap_report,
+        detect: detect_response,
+        install_status,
+        doctor_recommendations: vec![
+            "Run `ch34x-doctor --json` and attach output if issues remain.".to_string(),
+            "If the port still fails, reconnect board and re-run `ch34x-installer --json detect`."
+                .to_string(),
+        ],
+    })
+}
+
 pub fn synthetic_device() -> DeviceInfo {
     DeviceInfo {
         usb_id: UsbId {
@@ -154,6 +186,7 @@ mod tests {
 
         fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
             Ok(BootstrapReport {
+                schema_version: INSTALLER_SCHEMA_VERSION.to_string(),
                 os: "linux".to_string(),
                 apply_mode: apply,
                 is_elevated: false,
@@ -190,5 +223,12 @@ mod tests {
         assert!(out.apply_mode);
         assert_eq!(out.os, "linux");
         assert_eq!(out.health, BootstrapHealth::Ready);
+    }
+
+    #[test]
+    fn fix_includes_doctor_recommendations() {
+        let out = fix(&FakePlatform).expect("fix should succeed");
+        assert_eq!(out.schema_version, INSTALLER_SCHEMA_VERSION);
+        assert!(!out.doctor_recommendations.is_empty());
     }
 }

@@ -8,7 +8,8 @@ use ch34x_core::{
 };
 
 use crate::{
-    BootstrapReport, InstallerPlatform, Prerequisite, derive_bootstrap_health, synthetic_device,
+    BootstrapReport, INSTALLER_SCHEMA_VERSION, InstallerPlatform, Prerequisite,
+    derive_bootstrap_health, synthetic_device,
 };
 
 pub struct CurrentPlatform;
@@ -118,6 +119,7 @@ impl InstallerPlatform for CurrentPlatform {
         }
 
         Ok(BootstrapReport {
+            schema_version: INSTALLER_SCHEMA_VERSION.to_string(),
             os: "linux".to_string(),
             apply_mode: apply,
             is_elevated,

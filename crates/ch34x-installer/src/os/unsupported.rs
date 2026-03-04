@@ -1,6 +1,6 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
 
-use crate::{BootstrapHealth, BootstrapReport, InstallerPlatform};
+use crate::{BootstrapHealth, BootstrapReport, INSTALLER_SCHEMA_VERSION, InstallerPlatform};
 
 pub struct CurrentPlatform;
 
@@ -29,6 +29,7 @@ impl InstallerPlatform for CurrentPlatform {
 
     fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
         Ok(BootstrapReport {
+            schema_version: INSTALLER_SCHEMA_VERSION.to_string(),
             os: std::env::consts::OS.to_string(),
             apply_mode: apply,
             is_elevated: false,

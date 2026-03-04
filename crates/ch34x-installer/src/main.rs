@@ -15,6 +15,7 @@ struct Cli {
 enum Command {
     Detect,
     Install,
+    Fix,
     Bootstrap {
         #[arg(long)]
         apply: bool,
@@ -56,11 +57,28 @@ fn main() -> Result<()> {
                 }
             }
         }
+        Command::Fix => {
+            let response = ch34x_installer::fix(&platform)?;
+            if cli.json {
+                print_json(&response)?;
+            } else {
+                println!("Schema: {}", response.schema_version);
+                println!("OS: {}", response.os);
+                println!("Bootstrap health: {:?}", response.bootstrap.health);
+                println!("Detected devices: {}", response.detect.devices.len());
+                println!("Install status: {:?}", response.install_status.driver_state);
+                println!("Doctor recommendations:");
+                for rec in response.doctor_recommendations {
+                    println!("- {rec}");
+                }
+            }
+        }
         Command::Bootstrap { apply } => {
             let response = ch34x_installer::bootstrap(&platform, apply)?;
             if cli.json {
                 print_json(&response)?;
             } else {
+                println!("Schema: {}", response.schema_version);
                 println!("OS: {}", response.os);
                 println!("Apply mode: {}", response.apply_mode);
                 println!("Elevated: {}", response.is_elevated);

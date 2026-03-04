@@ -1,7 +1,7 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
 use ch34x_installer::{
-    BootstrapHealth, BootstrapReport, InstallerPlatform, Prerequisite, bootstrap, detect, install,
-    synthetic_device, validate,
+    BootstrapHealth, BootstrapReport, InstallerPlatform, Prerequisite, bootstrap, detect, fix,
+    install, synthetic_device, validate,
 };
 
 struct MockPlatform;
@@ -31,6 +31,7 @@ impl InstallerPlatform for MockPlatform {
 
     fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
         Ok(BootstrapReport {
+            schema_version: "ch34x-installer/v1".to_string(),
             os: "linux".to_string(),
             apply_mode: apply,
             is_elevated: false,
@@ -73,4 +74,12 @@ fn integration_bootstrap_reports_mode() {
     assert!(out.apply_mode);
     assert_eq!(out.os, "linux");
     assert_eq!(out.health, BootstrapHealth::Ready);
+    assert_eq!(out.schema_version, "ch34x-installer/v1");
+}
+
+#[test]
+fn integration_fix_returns_doctor_recommendations() {
+    let out = fix(&MockPlatform).expect("fix should succeed");
+    assert_eq!(out.schema_version, "ch34x-installer/v1");
+    assert!(!out.doctor_recommendations.is_empty());
 }
