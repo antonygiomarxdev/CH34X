@@ -7,7 +7,9 @@ use ch34x_core::{
     PortValidationResult, UsbId,
 };
 
-use crate::{BootstrapReport, InstallerPlatform, Prerequisite, synthetic_device};
+use crate::{
+    BootstrapReport, InstallerPlatform, Prerequisite, derive_bootstrap_health, synthetic_device,
+};
 
 pub struct CurrentPlatform;
 
@@ -119,6 +121,7 @@ impl InstallerPlatform for CurrentPlatform {
             os: "linux".to_string(),
             apply_mode: apply,
             is_elevated,
+            health: derive_bootstrap_health(&prerequisites, &warnings),
             prerequisites,
             actions_run,
             warnings,

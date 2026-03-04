@@ -36,4 +36,5 @@ fn e2e_bootstrap_json_returns_prerequisites() {
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).expect("valid utf8");
     assert!(stdout.contains("prerequisites"));
+    assert!(stdout.contains("health"));
 }

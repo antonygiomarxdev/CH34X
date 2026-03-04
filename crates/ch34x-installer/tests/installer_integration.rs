@@ -1,7 +1,7 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
 use ch34x_installer::{
-    BootstrapReport, InstallerPlatform, Prerequisite, bootstrap, detect, install, synthetic_device,
-    validate,
+    BootstrapHealth, BootstrapReport, InstallerPlatform, Prerequisite, bootstrap, detect, install,
+    synthetic_device, validate,
 };
 
 struct MockPlatform;
@@ -34,6 +34,7 @@ impl InstallerPlatform for MockPlatform {
             os: "linux".to_string(),
             apply_mode: apply,
             is_elevated: false,
+            health: BootstrapHealth::Ready,
             prerequisites: vec![Prerequisite {
                 name: "pkg-config".to_string(),
                 installed: true,
@@ -71,4 +72,5 @@ fn integration_bootstrap_reports_mode() {
     let out = bootstrap(&MockPlatform, true).expect("bootstrap should succeed");
     assert!(out.apply_mode);
     assert_eq!(out.os, "linux");
+    assert_eq!(out.health, BootstrapHealth::Ready);
 }

@@ -64,6 +64,7 @@ fn main() -> Result<()> {
                 println!("OS: {}", response.os);
                 println!("Apply mode: {}", response.apply_mode);
                 println!("Elevated: {}", response.is_elevated);
+                println!("Health: {:?}", response.health);
                 println!("Prerequisites:");
                 for p in response.prerequisites {
                     println!(

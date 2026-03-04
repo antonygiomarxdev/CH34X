@@ -25,14 +25,36 @@ pub struct Prerequisite {
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub enum BootstrapHealth {
+    Ready,
+    Degraded,
+    Blocked,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct BootstrapReport {
     pub os: String,
     pub apply_mode: bool,
     pub is_elevated: bool,
+    pub health: BootstrapHealth,
     pub prerequisites: Vec<Prerequisite>,
     pub actions_run: Vec<String>,
     pub warnings: Vec<String>,
     pub next_steps: Vec<String>,
+}
+
+pub fn derive_bootstrap_health(
+    prerequisites: &[Prerequisite],
+    warnings: &[String],
+) -> BootstrapHealth {
+    let missing_required = prerequisites.iter().any(|p| !p.installed);
+    if missing_required {
+        BootstrapHealth::Blocked
+    } else if warnings.is_empty() {
+        BootstrapHealth::Ready
+    } else {
+        BootstrapHealth::Degraded
+    }
 }
 
 pub trait InstallerPlatform {
@@ -135,6 +157,7 @@ mod tests {
                 os: "linux".to_string(),
                 apply_mode: apply,
                 is_elevated: false,
+                health: BootstrapHealth::Ready,
                 prerequisites: vec![Prerequisite {
                     name: "pkg-config".to_string(),
                     installed: true,
@@ -166,5 +189,6 @@ mod tests {
         let out = bootstrap(&FakePlatform, true).expect("bootstrap should succeed");
         assert!(out.apply_mode);
         assert_eq!(out.os, "linux");
+        assert_eq!(out.health, BootstrapHealth::Ready);
     }
 }

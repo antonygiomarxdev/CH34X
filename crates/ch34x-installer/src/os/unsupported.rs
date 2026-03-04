@@ -1,6 +1,6 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
 
-use crate::{BootstrapReport, InstallerPlatform};
+use crate::{BootstrapHealth, BootstrapReport, InstallerPlatform};
 
 pub struct CurrentPlatform;
 
@@ -32,6 +32,7 @@ impl InstallerPlatform for CurrentPlatform {
             os: std::env::consts::OS.to_string(),
             apply_mode: apply,
             is_elevated: false,
+            health: BootstrapHealth::Blocked,
             prerequisites: Vec::new(),
             actions_run: Vec::new(),
             warnings: vec!["This operating system is not officially supported yet.".to_string()],
