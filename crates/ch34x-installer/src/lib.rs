@@ -16,10 +16,30 @@ pub struct InstallResponse {
     pub next_steps: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct Prerequisite {
+    pub name: String,
+    pub installed: bool,
+    pub install_command: Option<String>,
+    pub details: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct BootstrapReport {
+    pub os: String,
+    pub apply_mode: bool,
+    pub is_elevated: bool,
+    pub prerequisites: Vec<Prerequisite>,
+    pub actions_run: Vec<String>,
+    pub warnings: Vec<String>,
+    pub next_steps: Vec<String>,
+}
+
 pub trait InstallerPlatform {
     fn detect_devices(&self) -> Result<Vec<DeviceInfo>, CoreError>;
     fn install_driver(&self) -> Result<InstallStatus, CoreError>;
     fn validate_port(&self, port: &str) -> Result<PortValidationResult, CoreError>;
+    fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError>;
 }
 
 pub fn detect(platform: &dyn InstallerPlatform) -> Result<DetectResponse> {
@@ -65,6 +85,10 @@ pub fn validate(platform: &dyn InstallerPlatform, port: &str) -> Result<PortVali
     platform.validate_port(port).map_err(Into::into)
 }
 
+pub fn bootstrap(platform: &dyn InstallerPlatform, apply: bool) -> Result<BootstrapReport> {
+    platform.bootstrap(apply).map_err(Into::into)
+}
+
 pub fn synthetic_device() -> DeviceInfo {
     DeviceInfo {
         usb_id: UsbId {
@@ -105,6 +129,23 @@ mod tests {
                 details: "ok".to_string(),
             })
         }
+
+        fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
+            Ok(BootstrapReport {
+                os: "linux".to_string(),
+                apply_mode: apply,
+                is_elevated: false,
+                prerequisites: vec![Prerequisite {
+                    name: "pkg-config".to_string(),
+                    installed: true,
+                    install_command: None,
+                    details: "installed".to_string(),
+                }],
+                actions_run: Vec::new(),
+                warnings: Vec::new(),
+                next_steps: vec!["Run detect".to_string()],
+            })
+        }
     }
 
     #[test]
@@ -118,5 +159,12 @@ mod tests {
     fn validate_fails_on_empty_port() {
         let err = validate(&FakePlatform, " ").expect_err("must reject empty port");
         assert!(err.to_string().contains("port cannot be empty"));
+    }
+
+    #[test]
+    fn bootstrap_reports_apply_mode() {
+        let out = bootstrap(&FakePlatform, true).expect("bootstrap should succeed");
+        assert!(out.apply_mode);
+        assert_eq!(out.os, "linux");
     }
 }

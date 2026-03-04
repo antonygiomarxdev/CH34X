@@ -1,6 +1,6 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
 
-use crate::InstallerPlatform;
+use crate::{BootstrapReport, InstallerPlatform};
 
 pub struct CurrentPlatform;
 
@@ -24,6 +24,21 @@ impl InstallerPlatform for CurrentPlatform {
             exists: false,
             writable: false,
             details: "Unsupported operating system".to_string(),
+        })
+    }
+
+    fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
+        Ok(BootstrapReport {
+            os: std::env::consts::OS.to_string(),
+            apply_mode: apply,
+            is_elevated: false,
+            prerequisites: Vec::new(),
+            actions_run: Vec::new(),
+            warnings: vec!["This operating system is not officially supported yet.".to_string()],
+            next_steps: vec![
+                "Use a supported OS baseline (Windows 10/11, macOS 10.13+, Ubuntu 18.04+/Debian 10+)."
+                    .to_string(),
+            ],
         })
     }
 }

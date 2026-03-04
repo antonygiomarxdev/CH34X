@@ -4,6 +4,14 @@ This guide targets macOS 10.13+.
 
 ## 1. Install Build Prerequisites
 
+Preferred DX flow:
+
+```bash
+source "$HOME/.cargo/env"
+cargo run -p ch34x-installer -- bootstrap
+cargo run -p ch34x-installer -- bootstrap --apply
+```
+
 Install Xcode Command Line Tools:
 
 ```bash

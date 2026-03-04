@@ -40,6 +40,8 @@ Installer:
 ```bash
 cargo run -p ch34x-installer -- detect
 cargo run -p ch34x-installer -- --json detect
+cargo run -p ch34x-installer -- bootstrap
+cargo run -p ch34x-installer -- bootstrap --apply
 cargo run -p ch34x-installer -- install
 cargo run -p ch34x-installer -- validate --port /dev/ttyUSB0
 ```
@@ -74,6 +76,21 @@ Run all tests:
 
 ```bash
 cargo test --workspace
+```
+
+## DX-Friendly Bootstrap
+
+The installer provides a dedicated prerequisites workflow:
+
+- `bootstrap` runs in dry-run mode and reports what is missing.
+- `bootstrap --apply` attempts installation where automation is supported.
+- If elevated privileges are required, the CLI prints explicit next actions.
+
+Use JSON mode for automation:
+
+```bash
+cargo run -p ch34x-installer -- --json bootstrap
+cargo run -p ch34x-installer -- --json bootstrap --apply
 ```
 
 ## Quality Gates

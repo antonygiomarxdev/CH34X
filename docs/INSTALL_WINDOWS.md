@@ -16,6 +16,11 @@ CH34X native COM support on Windows depends on a valid signed USB-serial driver 
 
 Recommended flow:
 
+```bash
+cargo run -p ch34x-installer -- bootstrap
+cargo run -p ch34x-installer -- bootstrap --apply
+```
+
 1. Install the vendor-signed CH34X driver package.
 2. Reconnect the board.
 3. Confirm a new COM port appears in Device Manager.

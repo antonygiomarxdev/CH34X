@@ -24,3 +24,16 @@ fn e2e_validate_rejects_empty_port() {
         .expect("binary should execute");
     assert!(!output.status.success());
 }
+
+#[test]
+fn e2e_bootstrap_json_returns_prerequisites() {
+    let bin = env!("CARGO_BIN_EXE_ch34x-installer");
+    let output = Command::new(bin)
+        .arg("--json")
+        .arg("bootstrap")
+        .output()
+        .expect("binary should execute");
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).expect("valid utf8");
+    assert!(stdout.contains("prerequisites"));
+}

@@ -1,5 +1,8 @@
 use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult};
-use ch34x_installer::{InstallerPlatform, detect, install, synthetic_device, validate};
+use ch34x_installer::{
+    BootstrapReport, InstallerPlatform, Prerequisite, bootstrap, detect, install, synthetic_device,
+    validate,
+};
 
 struct MockPlatform;
 
@@ -25,6 +28,23 @@ impl InstallerPlatform for MockPlatform {
             details: "ok".to_string(),
         })
     }
+
+    fn bootstrap(&self, apply: bool) -> Result<BootstrapReport, CoreError> {
+        Ok(BootstrapReport {
+            os: "linux".to_string(),
+            apply_mode: apply,
+            is_elevated: false,
+            prerequisites: vec![Prerequisite {
+                name: "pkg-config".to_string(),
+                installed: true,
+                install_command: None,
+                details: "ok".to_string(),
+            }],
+            actions_run: Vec::new(),
+            warnings: Vec::new(),
+            next_steps: vec!["detect".to_string()],
+        })
+    }
 }
 
 #[test]
@@ -44,4 +64,11 @@ fn integration_install_returns_next_steps() {
 fn integration_validate_reports_existing_port() {
     let out = validate(&MockPlatform, "/dev/ttyUSB0").expect("validate should succeed");
     assert!(out.exists);
+}
+
+#[test]
+fn integration_bootstrap_reports_mode() {
+    let out = bootstrap(&MockPlatform, true).expect("bootstrap should succeed");
+    assert!(out.apply_mode);
+    assert_eq!(out.os, "linux");
 }

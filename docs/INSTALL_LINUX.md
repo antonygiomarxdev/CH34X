@@ -4,6 +4,16 @@ This guide targets Ubuntu 18.04+ and Debian 10+.
 
 ## 1. Install System Dependencies
 
+Preferred DX flow:
+
+```bash
+source "$HOME/.cargo/env"
+cargo run -p ch34x-installer -- bootstrap
+cargo run -p ch34x-installer -- bootstrap --apply
+```
+
+Manual fallback:
+
 ```bash
 sudo apt update
 sudo apt install -y build-essential pkg-config libudev-dev

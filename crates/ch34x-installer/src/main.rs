@@ -15,6 +15,10 @@ struct Cli {
 enum Command {
     Detect,
     Install,
+    Bootstrap {
+        #[arg(long)]
+        apply: bool,
+    },
     Validate {
         #[arg(long)]
         port: String,
@@ -47,6 +51,44 @@ fn main() -> Result<()> {
                 print_json(&response)?;
             } else {
                 println!("Install status: {:?}", response.status.driver_state);
+                for step in response.next_steps {
+                    println!("- {step}");
+                }
+            }
+        }
+        Command::Bootstrap { apply } => {
+            let response = ch34x_installer::bootstrap(&platform, apply)?;
+            if cli.json {
+                print_json(&response)?;
+            } else {
+                println!("OS: {}", response.os);
+                println!("Apply mode: {}", response.apply_mode);
+                println!("Elevated: {}", response.is_elevated);
+                println!("Prerequisites:");
+                for p in response.prerequisites {
+                    println!(
+                        "- {} [{}] {}",
+                        p.name,
+                        if p.installed { "installed" } else { "missing" },
+                        p.details
+                    );
+                    if let Some(command) = p.install_command {
+                        println!("  suggested: {command}");
+                    }
+                }
+                if !response.actions_run.is_empty() {
+                    println!("Actions:");
+                    for action in response.actions_run {
+                        println!("- {action}");
+                    }
+                }
+                if !response.warnings.is_empty() {
+                    println!("Warnings:");
+                    for warning in response.warnings {
+                        println!("- {warning}");
+                    }
+                }
+                println!("Next steps:");
                 for step in response.next_steps {
                     println!("- {step}");
                 }
