@@ -7,7 +7,7 @@ use ch34x_core::{
 
 use crate::{
     BootstrapReport, INSTALLER_SCHEMA_VERSION, InstallerPlatform, Prerequisite,
-    derive_bootstrap_health, synthetic_device,
+    derive_bootstrap_health,
 };
 
 pub struct CurrentPlatform;
@@ -35,10 +35,6 @@ impl InstallerPlatform for CurrentPlatform {
                     description: trimmed.to_string(),
                 });
             }
-        }
-
-        if devices.is_empty() {
-            devices.push(synthetic_device());
         }
 
         Ok(devices)

@@ -9,19 +9,14 @@ use ch34x_core::{
 
 use crate::{
     BootstrapReport, INSTALLER_SCHEMA_VERSION, InstallerPlatform, Prerequisite,
-    derive_bootstrap_health, synthetic_device,
+    derive_bootstrap_health,
 };
 
 pub struct CurrentPlatform;
 
 impl InstallerPlatform for CurrentPlatform {
     fn detect_devices(&self) -> Result<Vec<DeviceInfo>, CoreError> {
-        let devices = detect_devices_from_sysfs(Path::new("/sys/bus/usb/devices"))?;
-        if devices.is_empty() {
-            Ok(vec![synthetic_device()])
-        } else {
-            Ok(devices)
-        }
+        detect_devices_from_sysfs(Path::new("/sys/bus/usb/devices"))
     }
 
     fn install_driver(&self) -> Result<InstallStatus, CoreError> {
