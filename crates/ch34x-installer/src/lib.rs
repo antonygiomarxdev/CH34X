@@ -1,0 +1,122 @@
+use anyhow::Result;
+use ch34x_core::{CoreError, DeviceInfo, DriverState, InstallStatus, PortValidationResult, UsbId};
+use serde::Serialize;
+
+pub mod os;
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct DetectResponse {
+    pub devices: Vec<DeviceInfo>,
+    pub install_status: InstallStatus,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct InstallResponse {
+    pub status: InstallStatus,
+    pub next_steps: Vec<String>,
+}
+
+pub trait InstallerPlatform {
+    fn detect_devices(&self) -> Result<Vec<DeviceInfo>, CoreError>;
+    fn install_driver(&self) -> Result<InstallStatus, CoreError>;
+    fn validate_port(&self, port: &str) -> Result<PortValidationResult, CoreError>;
+}
+
+pub fn detect(platform: &dyn InstallerPlatform) -> Result<DetectResponse> {
+    let devices = platform.detect_devices()?;
+    let status = if devices.is_empty() {
+        InstallStatus {
+            os: std::env::consts::OS.to_string(),
+            driver_state: DriverState::Unknown,
+            available_ports: vec![],
+            notes: vec!["No CH34x device detected".to_string()],
+        }
+    } else {
+        InstallStatus {
+            os: std::env::consts::OS.to_string(),
+            driver_state: DriverState::Installed,
+            available_ports: vec![],
+            notes: vec!["CH34x device detected".to_string()],
+        }
+    };
+
+    Ok(DetectResponse {
+        devices,
+        install_status: status,
+    })
+}
+
+pub fn install(platform: &dyn InstallerPlatform) -> Result<InstallResponse> {
+    let status = platform.install_driver()?;
+    Ok(InstallResponse {
+        status,
+        next_steps: vec![
+            "Reconnect the board and run `ch34x-doctor --json`".to_string(),
+            "Validate serial communication with your target toolchain".to_string(),
+        ],
+    })
+}
+
+pub fn validate(platform: &dyn InstallerPlatform, port: &str) -> Result<PortValidationResult> {
+    if port.trim().is_empty() {
+        return Err(CoreError::InvalidInput("port cannot be empty".to_string()).into());
+    }
+
+    platform.validate_port(port).map_err(Into::into)
+}
+
+pub fn synthetic_device() -> DeviceInfo {
+    DeviceInfo {
+        usb_id: UsbId {
+            vendor_id: ch34x_core::CH34X_VENDOR_ID,
+            product_id: ch34x_core::COMMON_CH34X_PRODUCT_IDS[0],
+        },
+        bus: Some(1),
+        address: Some(1),
+        description: "Synthetic CH34x device used for dry-run".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct FakePlatform;
+
+    impl InstallerPlatform for FakePlatform {
+        fn detect_devices(&self) -> Result<Vec<DeviceInfo>, CoreError> {
+            Ok(vec![synthetic_device()])
+        }
+
+        fn install_driver(&self) -> Result<InstallStatus, CoreError> {
+            Ok(InstallStatus {
+                os: "linux".to_string(),
+                driver_state: DriverState::Installed,
+                available_ports: vec!["/dev/ttyUSB0".to_string()],
+                notes: vec!["already installed".to_string()],
+            })
+        }
+
+        fn validate_port(&self, port: &str) -> Result<PortValidationResult, CoreError> {
+            Ok(PortValidationResult {
+                port: port.to_string(),
+                exists: true,
+                writable: true,
+                details: "ok".to_string(),
+            })
+        }
+    }
+
+    #[test]
+    fn detect_returns_devices() {
+        let out = detect(&FakePlatform).expect("detect should succeed");
+        assert_eq!(out.devices.len(), 1);
+        assert_eq!(out.install_status.driver_state, DriverState::Installed);
+    }
+
+    #[test]
+    fn validate_fails_on_empty_port() {
+        let err = validate(&FakePlatform, " ").expect_err("must reject empty port");
+        assert!(err.to_string().contains("port cannot be empty"));
+    }
+}
