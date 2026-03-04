@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/ch34x-core", "crates/ch34x-installer", "crates/ch34x-doctor"]
+resolver = "2"
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+authors = ["CH34X Contributors"]
+repository = "https://github.com/antonygiomarxdev/CH34X"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
